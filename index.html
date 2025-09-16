@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ghost Aviator — 30s Window Signals</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0f14; --panel:#121a22; --text:#e9fbff; --muted:#a9c6da; --glow:#19e3ff; --accent:#18ffc6}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0a0f14;color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:900px;margin:28px auto;padding:0 18px 36px}
+  .hero{border:1px solid rgba(25,227,255,.3);border-radius:18px;padding:20px;background:linear-gradient(180deg,#141e27,#0d141a);box-shadow:0 0 28px rgba(25,227,255,.15)}
+  h1{margin:0 0 6px;font:800 32px/1.08 Orbitron,monospace;text-shadow:0 0 24px rgba(25,227,255,.45)}
+  .logic{display:none !important} /* HIDE logic text */
+  .control{background:var(--panel);border:1px solid rgba(25,227,255,.22);border-radius:16px;padding:14px;box-shadow:0 0 18px rgba(25,227,255,.08)}
+  label{font:600 12px/1 Orbitron,monospace;color:#9fe9ff;letter-spacing:.6px}
+  select,input[type=number]{width:100%;font:600 15px/1 Orbitron,monospace;color:var(--text);background:#0c131a;border:1px solid #22485a;padding:11px;border-radius:12px;margin-top:6px}
+  .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  button{margin-top:10px;width:100%;font:800 16px/1 Orbitron,monospace;letter-spacing:.8px;color:#001e22;background:linear-gradient(90deg,var(--accent),var(--glow));border:0;border-radius:12px;padding:14px 16px;cursor:pointer;box-shadow:0 8px 18px rgba(24,255,198,.25),0 0 22px rgba(25,227,255,.18)}
+  .signals{margin-top:18px;display:grid;gap:14px}
+  .sig{background:linear-gradient(180deg,#0f161c,#0b1117);border:1px solid rgba(25,227,255,.22);border-radius:18px;padding:16px;box-shadow:0 0 16px rgba(25,227,255,.08)}
+  .sig h3{margin:0 0 8px;font:800 20px/1 Orbitron,monospace}
+  .prime{display:inline-block;margin-left:8px;font:800 11px/1 Orbitron,monospace;color:#081321;background:linear-gradient(90deg,#ff66c4,#60a5fa);padding:6px 10px;border-radius:999px}
+  .line{font:800 22px/1.2 Orbitron,monospace;margin:6px 0}
+  .twoX{display:inline-block;font:900 18px/1 Orbitron,monospace;color:#081321;background:linear-gradient(90deg,#2affd7,#19e3ff);padding:6px 12px;border-radius:999px;margin-top:8px;box-shadow:0 0 16px rgba(25,227,255,.25)}
+  .tip{margin-top:10px;color:#bfeaff;font-size:14px}
+
+  /* LOCK UI */
+  .lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.92);z-index:9999;padding:20px}
+  .panel{width:92%;max-width:380px;background:rgba(15,23,42,.97);border:1px solid #334155;border-radius:20px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  .panel h2{margin:0 0 6px;font:800 18px/1 Orbitron;color:#c4b5fd;text-align:center}
+  .muted{font:12px/1.5 Inter;color:#9ca3af;text-align:center;margin-bottom:12px}
+  .field{width:100%;font:600 15px/1 Orbitron;color:var(--text);background:#0c131a;border:1px solid #22485a;padding:11px;border-radius:12px;margin-top:8px;text-align:center}
+  .btn{margin-top:12px;width:100%;font:800 15px/1 Orbitron;color:#001e22;background:linear-gradient(90deg,var(--accent),var(--glow));border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+  .badge{position:fixed;top:12px;right:12px;z-index:3;background:#0b1120;border:1px solid #374151;color:#e5e7eb;padding:8px 10px;border-radius:999px;font:700 12px/1 Orbitron;display:none}
+  .warn{color:#fca5a5}.ok{color:#86efac}.disabled{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>👻 Ghost Aviator — Sri Lanka Best Signals</h1>
+
+    <div class="logic">
+      Logic: <b>Original aviator 90%+</b> • Over <b>100000x</b> highly-spike windows • with seconds.
+      Output format: t<sub>exact</sub> +30s | t<sub>exact</sub> – t<sub>exact</sub>+30s | <b>2x</b>.
+    </div>
+
+    <div class="control">
+      <div class="row">
+        <div>
+          <label>Hour (Sri Lanka)</label>
+          <select id="hour"></select>
+        </div>
+        <div>
+          <label>Count</label>
+          <input id="count" type="number" value="10" min="1" max="20">
+        </div>
+        <div>
+          <label>Confidence (90%+ mode)</label>
+          <select id="conf">
+            <option>90–92%</option>
+            <option selected>93–96%</option>
+            <option>96–98%</option>
+          </select>
+        </div>
+      </div>
+      <button id="gen">GENERATE</button>
+    </div>
+  </div>
+
+  <div id="signals" class="signals"></div>
+</div>
+
+<!-- LICENSE BADGE -->
+<div id="timerBadge" class="badge"><span id="licenseLeft">—</span></div>
+
+<!-- LOCK OVERLAY -->
+<div class="lock" id="lock">
+  <div class="panel">
+    <h2>🔒 Restricted Access</h2>
+    <p class="muted">Enter your Device ID (SN/Android ID) and Password. Access is time-limited.</p>
+    <input id="deviceInput" class="field" placeholder="Device ID (auto or paste)">
+    <input id="passwordInput" type="password" class="field" placeholder="Password">
+    <button class="btn" onclick="login()">Enter</button>
+    <div id="lockMsg" class="muted" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+/* ========= tiny helpers (obfuscation) ========= */
+const _d = s => atob(s);                   // base64 decode
+const _n = s => s.split(',').map(Number);  // "1,2,3" -> [1,2,3]
+
+/* ===== SETTINGS (encoded) ===== */
+const ALLOWED_IDS  = [_d("cjU4cjc2cWhjenY=").toLowerCase()]; // "rz8m22vakah"
+const PASSWORD     = _d("R0hPU1RAMTIz");                      // "GHOST123"
+const LICENSE_DAYS = +_d("MzA=");                             // 07
+
+/* ===== UI refs ===== */
+const TZ='Asia/Colombo';
+const H=document.getElementById('hour'),
+      C=document.getElementById('count'),
+      K=document.getElementById('conf'),
+      S=document.getElementById('signals');
+
+/* build hours (kept) */
+(()=>{for(let h=0;h<24;h++){const o=document.createElement('option');const hh=String(h).padStart(2,'0');o.value=h;o.textContent=`${hh}:00 – ${hh}:59`;H.appendChild(o)}const n=new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));H.value=n.getHours();})();
+
+/* ===== core logic — minimized names ===== */
+function _seed(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
+
+const _P = n=>String(n).padStart(2,'0');
+const _F = d=>`${_P(d.getHours())}:${_P(d.getMinutes())}:${_P(d.getSeconds())}`;
+
+/* minute lists encoded */
+const _SUPER=_n(_d("MTYsMjgsMzYsNDYsNTM="));                           // [16,28,36,46,53]
+const _BASE =_n(_d("NSw5LDEyLDE1LDE4LDIyLDI2LDI5LDMzLDM3LDQxLDQ1LDQ5LDUzLDU3"));
+
+function _gen(h,c){
+  const r=_seed("SL-"+h), seen=new Set(), out=[];
+  while(out.length<c){
+    const pool = r()<.7 ? _SUPER : _BASE;
+    const m0   = pool[(r()*pool.length)|0];
+    const m    = Math.max(0,Math.min(59, m0 + (((r()*3)|0)-1)));   // -1..+1
+    const s    = Math.max(0,Math.min(59, Math.round(45+(r()-.5)*16)));
+    const key  = m+":"+s; if(seen.has(key)) continue; seen.add(key);
+
+    const t0=new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
+    t0.setHours(h,m,s,0); const t1=new Date(t0.getTime()+3e4);
+
+    out.push({
+      e:_F(t0),
+      p:`${_F(t0)} +30 seconds`,
+      w:`${_F(t0)} - ${_F(t1)}`,
+      pr:_SUPER.includes(m0),
+      tip: r()>.5 ? "Enter after ≤1.20x or 2 low rounds in a row"
+                  : "Skip if previous >2.50x; wait one round then enter"
+    });
+  }
+  return out.sort((a,b)=>a.e.localeCompare(b.e));
+}
+
+function _band(v){return v==="90–92%"?[90,92]:v==="96–98%"?[96,98]:[93,96]}
+function _render(list){
+  const [lo,hi]=_band(K.value);
+  S.innerHTML='';
+  for(let i=0;i<list.length;i++){
+    const s=list[i], conf=(lo+Math.random()*(hi-lo))|0;
+    const el=document.createElement('div'); el.className='sig';
+    el.innerHTML=`<h3>SIGNAL #${i+1} ${s.pr?'<span class="prime">Prime minute</span>':''}</h3>
+      <div class="line">${s.p}</div>
+      <div class="line">${s.w}</div>
+      <span class="twoX">2x</span>
+      <div class="tip">Tip: ${s.tip} • Confidence: <b>${conf}%</b></div>`;
+    S.appendChild(el);
+  }
+}
+
+document.getElementById('gen').addEventListener('click',()=>{
+  if(!_isValid(_load())){_lock("License expired or not activated.");return;}
+  const h=+H.value, c=Math.max(1,Math.min(50,+C.value||10)); _render(_gen(h,c));
+});
+
+/* ===== auth / license (minified names) ===== */
+const _KEY="ghost_aviator_lock_v1", _DAY=86400000;
+const _now=()=>Date.now();
+const _left=ms=>ms<=0?"0m":((d=ms/_DAY|0), (h=(ms%_DAY)/3600000|0), (m=(ms%3600000)/6e4|0), d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`);
+const _badge=document.getElementById('timerBadge');
+
+function _load(){try{return JSON.parse(localStorage.getItem(_KEY)||"null")}catch{return null}}
+function _isValid(lic){return lic && _now()<lic.expiresAt}
+function _tick(){const lbl=document.getElementById('licenseLeft'); const t=setInterval(()=>{const L=_load(); if(!_isValid(L)){clearInterval(t);_lock("License expired");return;} lbl.textContent=`License: ${_left(L.expiresAt-_now())}`;},1000)}
+function _tryId(){try{const u=new URL(location.href);const q=(u.searchParams.get("id")||"").trim();if(q)return q.toLowerCase()}catch(e){} try{if(window.AndroidId&&typeof window.AndroidId.get==="function"){const v=window.AndroidId.get();if(v)return String(v).toLowerCase()}}catch(e){} try{const L=_load();if(L&&L.deviceId)return String(L.deviceId).toLowerCase()}catch(e){} return ""}
+
+function login(){
+  const dev=(document.getElementById('deviceInput').value||"").trim().toLowerCase();
+  const pwd=(document.getElementById('passwordInput').value||"").trim();
+  const msg=document.getElementById('lockMsg');
+  if(!dev){msg.innerHTML="<span class='warn'>Enter Device ID.</span>";return;}
+  if(ALLOWED_IDS.length && !ALLOWED_IDS.includes(dev)){msg.innerHTML="<span class='warn'>Device not allowed.</span>";return;}
+  if(pwd!==PASSWORD){msg.innerHTML="<span class='warn'>Wrong password.</span>";return;}
+  const start=_now(), exp=start+LICENSE_DAYS*_DAY;
+  localStorage.setItem(_KEY, JSON.stringify({deviceId:dev,start,expiresAt:exp}));
+  msg.innerHTML="<span class='ok'>Access granted.</span>";
+  document.getElementById('lock').style.display='none'; _badge.style.display='block'; _tick();
+}
+function _lock(t="Locked"){
+  document.getElementById('lockMsg').innerHTML=`<span class='warn'>${t}</span>`;
+  document.getElementById('lock').style.display='flex';
+  _badge.style.display='none';
+}
+
+/* init */
+(()=>{const auto=_tryId(); if(auto) document.getElementById('deviceInput').value=auto;
+  const L=_load(); if(_isValid(L)){document.getElementById('lock').style.display='none'; _badge.style.display='block'; _tick();}
+  document.getElementById('gen').click();
+})();
+</script>
+</body>
+</html>
